@@ -1,0 +1,216 @@
+
+---
+title: "Análise dos acessos às academias"
+author: "Guilherme Rosa Xavier"
+lang: pt-BR
+format:
+  html:
+    toc: true
+    number-sections: true
+vignette: >
+  %\VignetteIndexEntry{Análise dos acessos às academias}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(academias)
+
+data("acessos", package = "academias")
+
+cadastro <- ler_cadastro()
+
+formatar_numero <- function(x, casas = 2) {
+  formatC(
+    x,
+    format = "f",
+    digits = casas,
+    decimal.mark = ",",
+    big.mark = "."
+  )
+}
+```
+
+# Os dados
+
+Este trabalho apresenta uma análise dos acessos mensais a academias,
+utilizando dados simulados para o login `grx24`, referentes aos anos
+de 2023, 2024 e 2025.
+
+O conjunto de dados contém registros mensais de acessos associados
+às informações cadastrais das unidades, incluindo nome, categoria
+do plano e área física em metros quadrados.
+
+O cadastro possui `r nrow(cadastro)` unidades. Entretanto, nem todas
+apresentam registros de acesso no período analisado.
+
+A unidade sem medições é
+**`r cadastro$nome[match(setdiff(cadastro$codigo, unique(acessos$codigo)), cadastro$codigo)]`**,
+identificada pelo código
+`r setdiff(cadastro$codigo, unique(acessos$codigo))`.
+
+A tabela arrumada apresenta `r nrow(acessos)` observações, distribuídas
+entre as unidades com registros, os três anos e os doze meses.
+
+A conferência dos dados pode ser realizada por meio do resumo anual:
+
+```{r}
+#| label: tbl-conferencia
+#| tbl-cap: "Conferência dos registros anuais de acessos"
+
+resumo_ano <- resumir_por_ano(acessos)
+
+knitr::kable(
+  resumo_ano,
+  digits = 2
+)
+```
+
+Foram identificados `r sum(is.na(acessos$acessos))` meses sem registro
+no conjunto de dados. Esses valores foram preservados como `NA`,
+conforme a decisão adotada na Lista 03.
+
+Essa decisão é importante porque a ausência de informação não
+significa necessariamente que não houve acessos. Portanto, os valores
+ausentes não foram substituídos por zero. Os totais e as médias
+consideram somente os registros disponíveis, enquanto a quantidade
+de meses sem registro permanece informada nos resumos.
+
+# Sazonalidade
+
+Para investigar a sazonalidade dos acessos, foi utilizada a média
+mensal da medida relativa, calculada pela divisão da quantidade de
+acessos pela área da academia, em metros quadrados.
+
+A função `resumir_por_mes()` permite obter a média dessa medida
+para cada mês, considerando os anos e as unidades disponíveis.
+
+```{r}
+#| label: sazonalidade
+
+resumo_mes <- resumir_por_mes(acessos)
+
+mes_maior <- resumo_mes$mes[which.max(
+  resumo_mes$media_medida_relativa
+)]
+
+mes_menor <- resumo_mes$mes[which.min(
+  resumo_mes$media_medida_relativa
+)]
+
+maior_media <- max(
+  resumo_mes$media_medida_relativa,
+  na.rm = TRUE
+)
+
+menor_media <- min(
+  resumo_mes$media_medida_relativa,
+  na.rm = TRUE
+)
+```
+
+O mês com maior média da medida relativa foi **`r mes_maior`**,
+com valor de `r formatar_numero(maior_media)` acessos por metro
+quadrado.
+
+Por outro lado, o mês com menor média foi **`r mes_menor`**,
+com `r formatar_numero(menor_media)` acessos por metro quadrado.
+
+A Figura 1 apresenta a distribuição mensal da média da medida relativa.
+
+```{r}
+#| label: fig-sazonalidade
+#| fig-cap: "Média mensal da medida relativa de acessos por metro quadrado."
+#| fig-width: 9
+#| fig-height: 5
+
+barplot(
+  height = resumo_mes$media_medida_relativa,
+  names.arg = as.character(resumo_mes$mes),
+  xlab = "Mês",
+  ylab = "Média de acessos por metro quadrado",
+  main = "Sazonalidade dos acessos às academias",
+  las = 2
+)
+```
+
+A visualização permite comparar o comportamento mensal da medida
+relativa, identificando os períodos de maior e menor intensidade
+de utilização das academias.
+
+# Variação entre 2023 e 2025
+
+Para avaliar a variação entre o primeiro e o último ano da série,
+foram utilizadas as médias anuais da medida relativa, obtidas por
+meio da função `resumir_por_ano()`.
+
+A variação percentual foi calculada comparando a média de 2025
+com a média de 2023.
+
+```{r}
+#| label: variacao-anual
+
+media_2023 <- resumo_ano$media_medida_relativa[
+  resumo_ano$ano == 2023
+]
+
+media_2025 <- resumo_ano$media_medida_relativa[
+  resumo_ano$ano == 2025
+]
+
+variacao_percentual <- (
+  (media_2025 - media_2023) / media_2023
+) * 100
+```
+
+Entre 2023 e 2025, a média da medida relativa apresentou uma
+variação de **`r formatar_numero(variacao_percentual)`%**.
+
+Um resultado negativo representa redução da média da medida
+relativa no período, enquanto um resultado positivo representa
+aumento.
+
+# Diferenças entre categorias
+
+Por fim, foram comparadas as categorias de planos das academias,
+utilizando a média da medida relativa em cada categoria.
+
+A função `resumir_por_categoria()` permite realizar essa comparação
+considerando os registros disponíveis.
+
+```{r}
+#| label: categorias
+#| tbl-cap: "Média da medida relativa por categoria de plano."
+
+resumo_categoria <- resumir_por_categoria(acessos)
+
+knitr::kable(
+  resumo_categoria,
+  digits = 2
+)
+
+categoria_maior <- resumo_categoria[
+  which.max(resumo_categoria$media_medida_relativa),
+]
+
+categoria_menor <- resumo_categoria[
+  which.min(resumo_categoria$media_medida_relativa),
+]
+```
+
+A categoria com maior média da medida relativa foi
+**`r categoria_maior$plano`**, com
+`r formatar_numero(categoria_maior$media_medida_relativa)`
+acessos por metro quadrado.
+
+A menor média foi observada na categoria
+**`r categoria_menor$plano`**, com
+`r formatar_numero(categoria_menor$media_medida_relativa)`
+acessos por metro quadrado.
+
+Essa comparação permite observar diferenças na intensidade
+de utilização das academias entre as categorias de planos.
+

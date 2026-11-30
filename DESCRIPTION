@@ -19,6 +19,10 @@ Encoding: UTF-8
 Language: pt-BR
 Roxygen: list(markdown = TRUE)
 Suggests: 
+    knitr,
+    quarto,
+    rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 LazyData: true
+VignetteBuilder: knitr, quarto

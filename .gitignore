@@ -11,3 +11,5 @@
 # Resultados de verificacao e compilacao
 *.Rcheck/
 *.tar.gz
+inst/doc
+**/.quarto/
