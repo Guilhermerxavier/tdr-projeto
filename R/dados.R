@@ -112,7 +112,8 @@ ler_cadastro <- function() {
 #' Empilha os dados dos tres anos, transforma os meses em linhas,
 #' junta o cadastro e calcula a medida relativa pela area.
 #'
-#' @return Uma tibble com os acessos mensais e dados cadastrais.
+#' @return Uma tabela da classe `academias`, que também mantém
+#' as classes de uma tibble.
 #' @examples
 #' if (FALSE) {
 #'   arrumar_acessos()
@@ -136,9 +137,13 @@ arrumar_acessos <- function() {
     dplyr::mutate(tabela, ano = ano)
   })
 
-  cadastro <- ler_cadastro()
+    cadastro <- ler_cadastro()
 
-  .arrumar_tabelas(dados, cadastro)
+  resultado <- .arrumar_tabelas(dados, cadastro)
+
+  class(resultado) <- c("academias", class(resultado))
+
+  resultado
 }
 
 .arrumar_tabelas <- function(dados, cadastro) {
@@ -197,8 +202,6 @@ arrumar_acessos <- function() {
       mes = factor(mes, levels = meses, ordered = TRUE)
     )
 
-  n_linhas <- nrow(longo)
-
   resultado <- dplyr::left_join(
     longo,
     cadastro,
@@ -231,3 +234,51 @@ arrumar_acessos <- function() {
   invisible(TRUE)
 }
 
+#' Imprime uma tabela de acessos das academias
+#'
+#' Apresenta um resumo com o numero de unidades, anos
+#' e meses sem registro antes de imprimir a tabela.
+#'
+#' @param x Objeto da classe academias.
+#' @param ... Argumentos adicionais passados ao metodo de impressao.
+#' @export
+print.academias <- function(x, ...) {
+
+  unidades <- dplyr::n_distinct(x$codigo)
+
+  anos <- sort(unique(x$ano))
+
+  meses_sem_registro <- sum(is.na(x$acessos))
+
+  cat(
+    unidades, "unidades | Anos:",
+    paste(anos, collapse = ", "),
+    "| Meses sem registro:", meses_sem_registro, "\n"
+  )
+
+  NextMethod()
+}
+
+#' Resume os dados de acessos das academias
+#'
+#' Apresenta uma conferencia anual do numero de linhas,
+#' meses sem registro e soma dos acessos registrados.
+#'
+#' @param object Objeto da classe academias.
+#' @param ... Argumentos adicionais.
+#' @export
+summary.academias <- function(object, ...) {
+
+  resumo <- object |>
+    dplyr::group_by(ano) |>
+    dplyr::summarise(
+      linhas = dplyr::n(),
+      meses_sem_registro = sum(is.na(acessos)),
+      soma_acessos = sum(acessos, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  print(resumo)
+
+  invisible(resumo)
+}

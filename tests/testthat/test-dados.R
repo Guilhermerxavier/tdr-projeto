@@ -242,3 +242,64 @@ test_that("arrumar_tabelas rejeita areas invalidas", {
     class = "dados_invalidos"
   )
 })
+
+
+test_that("resumos por unidade, categoria, ano e mês funcionam", {
+  dados <- arrumar_acessos()
+
+  unidade <- resumir_por_unidade(dados)
+  categoria <- resumir_por_categoria(dados)
+  ano <- resumir_por_ano(dados)
+  mes <- resumir_por_mes(dados)
+
+  expect_equal(nrow(unidade), 9)
+  expect_equal(nrow(categoria), 2)
+  expect_equal(nrow(ano), 3)
+  expect_equal(nrow(mes), 12)
+
+  expect_equal(sum(unidade$total_acessos), 2795358)
+  expect_equal(sum(categoria$total_acessos), 2795358)
+  expect_equal(sum(ano$total_acessos), 2795358)
+
+  expect_equal(sum(unidade$meses_sem_registro), 12)
+  expect_equal(sum(categoria$meses_sem_registro), 12)
+  expect_equal(sum(ano$meses_sem_registro), 12)
+  expect_equal(sum(mes$meses_sem_registro), 12)
+
+  expect_identical(
+    as.character(mes$mes),
+    c("jan", "fev", "mar", "abr", "mai", "jun",
+      "jul", "ago", "set", "out", "nov", "dez")
+  )
+})
+
+test_that("métodos S3 da classe academias funcionam", {
+  dados <- arrumar_acessos()
+
+  expect_s3_class(dados, "academias")
+  expect_output(print(dados), "9 unidades")
+  expect_s3_class(summary(dados), "tbl_df")
+})
+
+
+test_that("métodos S3 estão registrados", {
+  expect_false(
+    is.null(getS3method("print", "academias", optional = TRUE))
+  )
+
+  expect_false(
+    is.null(getS3method("summary", "academias", optional = TRUE))
+  )
+})
+
+test_that("media_valores trata grupos sem valores disponíveis", {
+  expect_identical(
+    academias:::.media_valores(c(NA_real_, NA_real_)),
+    NA_real_
+  )
+
+  expect_equal(
+    academias:::.media_valores(c(10, 20, NA_real_)),
+    15
+  )
+})

@@ -7,7 +7,8 @@
 arrumar_acessos()
 }
 \value{
-Uma tibble com os acessos mensais e dados cadastrais.
+Uma tabela da classe \code{academias}, que também mantém
+as classes de uma tibble.
 }
 \description{
 Empilha os dados dos tres anos, transforma os meses em linhas,
