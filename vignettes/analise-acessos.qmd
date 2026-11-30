@@ -37,7 +37,7 @@ formatar_numero <- function(x, casas = 2) {
 # Os dados
 
 Este trabalho apresenta uma análise dos acessos mensais a academias,
-utilizando dados simulados para o login `grx24`, referentes aos anos
+utilizando dados simulados para o login `guilhermerxavier`, referentes aos anos
 de 2023, 2024 e 2025.
 
 O conjunto de dados contém registros mensais de acessos associados
