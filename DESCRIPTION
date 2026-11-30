@@ -10,8 +10,10 @@ License: MIT + file LICENSE
 Depends: 
     R (>= 4.1.0)
 Imports:
+    dplyr,
     readr,
-    rlang
+    rlang,
+    tidyr
 Config/roxygen2/version: 8.1.1
 Encoding: UTF-8
 Language: pt-BR

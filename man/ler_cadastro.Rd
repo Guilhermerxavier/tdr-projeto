@@ -2,7 +2,7 @@
 % Please edit documentation in R/dados.R
 \name{ler_cadastro}
 \alias{ler_cadastro}
-\title{Lê os dados cadastrais das academias}
+\title{Le os dados cadastrais das academias}
 \usage{
 ler_cadastro()
 }
@@ -11,7 +11,7 @@ Um tibble com os dados cadastrais das academias.
 }
 \description{
 Importa o arquivo cadastro.csv armazenado em inst/extdata/.
-Define explicitamente os tipos das colunas e a codificação
+Define explicitamente os tipos das colunas e a codificacao
 original do arquivo.
 }
 \examples{

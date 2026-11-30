@@ -1,0 +1,13 @@
+# Arquivos temporarios do R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Backups
+*.bak
+*~
+
+# Resultados de verificacao e compilacao
+*.Rcheck/
+*.tar.gz

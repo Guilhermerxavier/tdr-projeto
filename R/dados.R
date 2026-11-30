@@ -104,3 +104,130 @@ ler_cadastro <- function() {
     show_col_types = FALSE
   )
 }
+
+
+
+#' Arruma os dados de acessos das academias
+#'
+#' Empilha os dados dos tres anos, transforma os meses em linhas,
+#' junta o cadastro e calcula a medida relativa pela area.
+#'
+#' @return Uma tibble com os acessos mensais e dados cadastrais.
+#' @examples
+#' if (FALSE) {
+#'   arrumar_acessos()
+#' }
+#' @export
+arrumar_acessos <- function() {
+
+  arquivos <- c(
+    "acessos_2023.csv",
+    "acessos_2024.csv",
+    "acessos_2025.csv"
+  )
+
+  dados <- lapply(arquivos, function(arquivo) {
+    tabela <- ler_acessos(arquivo)
+
+    ano <- as.integer(
+      sub("acessos_(\\d{4})\\.csv", "\\1", arquivo)
+    )
+
+    dplyr::mutate(tabela, ano = ano)
+  })
+
+  cadastro <- ler_cadastro()
+
+  .arrumar_tabelas(dados, cadastro)
+}
+
+.arrumar_tabelas <- function(dados, cadastro) {
+
+  meses <- c(
+    "jan", "fev", "mar", "abr", "mai", "jun",
+    "jul", "ago", "set", "out", "nov", "dez"
+  )
+
+  colunas_anuais <- c("codigo", meses)
+  colunas_cadastro <- c("codigo", "nome", "plano", "area_m2")
+
+  if (!is.list(dados) || length(dados) != 3L) {
+    rlang::abort(
+      "Informe os dados dos tres anos.",
+      class = "dados_invalidos"
+    )
+  }
+
+  for (tabela in dados) {
+    .validar_colunas(tabela, colunas_anuais)
+
+    if (!"ano" %in% names(tabela)) {
+      rlang::abort(
+        "A tabela anual precisa informar o ano.",
+        class = "tabela_invalida"
+      )
+    }
+  }
+
+  .validar_colunas(cadastro, colunas_cadastro)
+
+  if (anyDuplicated(cadastro$codigo)) {
+    rlang::abort(
+      "O cadastro possui codigos duplicados.",
+      class = "cadastro_duplicado"
+    )
+  }
+
+  if (anyNA(cadastro$area_m2) ||
+      any(!is.finite(cadastro$area_m2)) ||
+      any(cadastro$area_m2 <= 0)) {
+    rlang::abort(
+      "As areas do cadastro devem ser positivas e validas.",
+      class = "dados_invalidos"
+    )
+  }
+
+  longo <- dplyr::bind_rows(dados) |>
+    tidyr::pivot_longer(
+      cols = dplyr::all_of(meses),
+      names_to = "mes",
+      values_to = "acessos"
+    ) |>
+    dplyr::mutate(
+      mes = factor(mes, levels = meses, ordered = TRUE)
+    )
+
+  n_linhas <- nrow(longo)
+
+  resultado <- dplyr::left_join(
+    longo,
+    cadastro,
+    by = "codigo",
+    relationship = "many-to-one"
+  )
+
+
+  resultado |>
+    dplyr::mutate(
+      medida_relativa = acessos / area_m2
+    ) |>
+    dplyr::select(
+      codigo, nome, plano, area_m2,
+      ano, mes, acessos, medida_relativa
+    ) |>
+    dplyr::arrange(codigo, ano, mes)
+}
+
+.validar_colunas <- function(tabela, colunas) {
+
+  if (!is.data.frame(tabela) ||
+      !all(colunas %in% names(tabela))) {
+    rlang::abort(
+      "A tabela nao possui todas as colunas esperadas.",
+      class = "tabela_invalida"
+    )
+  }
+
+  invisible(TRUE)
+}
+

@@ -7,8 +7,8 @@
 caminho_dado(arquivo)
 }
 \arguments{
-\item{arquivo}{Nome do arquivo que será localizado.
-Deve ser uma string não vazia.}
+\item{arquivo}{Nome do arquivo que sera localizado.
+Deve ser uma string nao vazia.}
 }
 \value{
 Um caminho absoluto para o arquivo.

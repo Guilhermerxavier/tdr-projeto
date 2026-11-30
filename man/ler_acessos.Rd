@@ -2,18 +2,18 @@
 % Please edit documentation in R/dados.R
 \name{ler_acessos}
 \alias{ler_acessos}
-\title{Lê os dados anuais de acessos às academias}
+\title{Le os dados anuais de acessos as academias}
 \usage{
 ler_acessos(ano)
 }
 \arguments{
-\item{ano}{Nome do arquivo anual que será lido.}
+\item{ano}{Nome do arquivo anual que sera lido.}
 }
 \value{
-Uma tibble com o código da academia e os doze meses.
+Uma tibble com o codigo da academia e os doze meses.
 }
 \description{
-Importa um arquivo anual de acessos, preservando os códigos
+Importa um arquivo anual de acessos, preservando os codigos
 das academias como texto e os valores mensais como inteiros.
 }
 \examples{
