@@ -1,0 +1,10 @@
+utils::globalVariables(c(
+  "acessos",
+  "ano",
+  "area_m2",
+  "codigo",
+  "medida_relativa",
+  "mes",
+  "nome",
+  "plano"
+))

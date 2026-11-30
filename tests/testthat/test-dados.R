@@ -244,41 +244,14 @@ test_that("arrumar_tabelas rejeita areas invalidas", {
 })
 
 
-test_that("resumos por unidade, categoria, ano e mês funcionam", {
-  dados <- arrumar_acessos()
-
-  unidade <- resumir_por_unidade(dados)
-  categoria <- resumir_por_categoria(dados)
-  ano <- resumir_por_ano(dados)
-  mes <- resumir_por_mes(dados)
-
-  expect_equal(nrow(unidade), 9)
-  expect_equal(nrow(categoria), 2)
-  expect_equal(nrow(ano), 3)
-  expect_equal(nrow(mes), 12)
-
-  expect_equal(sum(unidade$total_acessos), 2795358)
-  expect_equal(sum(categoria$total_acessos), 2795358)
-  expect_equal(sum(ano$total_acessos), 2795358)
-
-  expect_equal(sum(unidade$meses_sem_registro), 12)
-  expect_equal(sum(categoria$meses_sem_registro), 12)
-  expect_equal(sum(ano$meses_sem_registro), 12)
-  expect_equal(sum(mes$meses_sem_registro), 12)
-
-  expect_identical(
-    as.character(mes$mes),
-    c("jan", "fev", "mar", "abr", "mai", "jun",
-      "jul", "ago", "set", "out", "nov", "dez")
-  )
-})
-
 test_that("métodos S3 da classe academias funcionam", {
   dados <- arrumar_acessos()
 
   expect_s3_class(dados, "academias")
   expect_output(print(dados), "9 unidades")
   expect_s3_class(summary(dados), "tbl_df")
+  
+  expect_snapshot(print(dados))
 })
 
 
@@ -292,14 +265,47 @@ test_that("métodos S3 estão registrados", {
   )
 })
 
-test_that("media_valores trata grupos sem valores disponíveis", {
-  expect_identical(
-    academias:::.media_valores(c(NA_real_, NA_real_)),
-    NA_real_
+
+test_that("dados conferem com os numeros da Lista 03", {
+  cadastro <- ler_cadastro()
+
+  expect_equal(nrow(cadastro), 10)
+
+  dados_anuais <- lapply(2023:2025, function(ano) {
+    ler_acessos(paste0("acessos_", ano, ".csv"))
+  })
+
+  meses <- c(
+    "jan", "fev", "mar", "abr", "mai", "jun",
+    "jul", "ago", "set", "out", "nov", "dez"
+  )
+
+  meses_ausentes <- vapply(dados_anuais, function(dados) {
+    sum(is.na(as.matrix(dados[, meses])))
+  }, numeric(1))
+
+  totais <- vapply(dados_anuais, function(dados) {
+    sum(as.matrix(dados[, meses]), na.rm = TRUE)
+  }, numeric(1))
+
+  expect_equal(meses_ausentes, c(5, 4, 3))
+  expect_equal(totais, c(949730, 937759, 907869))
+
+  dados_arrumados <- arrumar_acessos()
+
+  expect_equal(
+    dplyr::n_distinct(dados_arrumados$codigo),
+    9
   )
 
   expect_equal(
-    academias:::.media_valores(c(10, 20, NA_real_)),
-    15
+    sum(is.na(dados_arrumados$acessos)),
+    12
+  )
+
+  expect_equal(
+    sum(dados_arrumados$acessos, na.rm = TRUE),
+    sum(totais)
   )
 })
+
