@@ -1,0 +1,15 @@
+Package: academias
+Title: Acessos às academias de uma rede
+Version: 0.0.0.9000
+Authors@R: 
+    person("Guilherme", "Rosa Xavier", , "guilhermexavier@ufpr.br", role = c("aut", "cre"))
+Description: Organiza e analisa dados de acessos a academias entre 2023 e
+    2025, permitindo investigar padrões de utilização, diferenças entre
+    categorias e variações ao longo do período.
+License: MIT + file LICENSE
+Depends: 
+    R (>= 4.1.0)
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Language: pt-BR
+Roxygen: list(markdown = TRUE)
