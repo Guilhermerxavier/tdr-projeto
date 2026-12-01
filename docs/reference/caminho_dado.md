@@ -22,5 +22,5 @@ Um caminho absoluto para o arquivo.
 
 ``` r
 caminho_dado("cadastro.csv")
-#> [1] "/tmp/Rtmpm1gOu5/temp_libpath203ad17099a1e/academias/extdata/cadastro.csv"
+#> [1] "/tmp/Rtmpjhn94Q/temp_libpath2089167ca45c1/academias/extdata/cadastro.csv"
 ```
