@@ -1,6 +1,6 @@
 Package: academias
 Title: Acessos às academias de uma rede
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person("Guilherme", "Rosa Xavier", , "guilhermexavier@ufpr.br", role = c("aut", "cre"))
 Description: Organiza e analisa dados de acessos a academias entre 2023 e
