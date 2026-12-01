@@ -2,3 +2,6 @@
 ^data-raw$
 ^vignettes/\.quarto$
 ^vignettes/*_files$
+^\.github$
+^docs$
+^_pkgdown\.yml$
