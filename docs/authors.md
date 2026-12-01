@@ -10,13 +10,13 @@ Source:
 [`DESCRIPTION`](https://github.com/Guilhermerxavier/tdr-projeto/blob/HEAD/DESCRIPTION)
 
 Rosa Xavier G (2026). *academias: Acessos às academias de uma rede*. R
-package version 0.0.0.9000,
+package version 0.1.0,
 <https://guilhermerxavier.github.io/tdr-projeto/>.
 
     @Manual{,
       title = {academias: Acessos às academias de uma rede},
       author = {Guilherme {Rosa Xavier}},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://guilhermerxavier.github.io/tdr-projeto/},
     }

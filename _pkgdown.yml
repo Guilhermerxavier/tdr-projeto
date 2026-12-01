@@ -10,6 +10,18 @@ navbar:
     left: [intro, reference, articles]
     right: [github]
 
+  components:
+    intro:
+      text: Início
+    reference:
+      text: Referência
+    articles:
+      text: Artigos
+    github:
+      icon: fa-github
+      href: https://github.com/Guilhermerxavier/tdr-projeto
+      aria-label: GitHub
+
 reference:
   - title: "Organização dos dados"
     contents:
