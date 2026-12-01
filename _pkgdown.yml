@@ -1,0 +1,42 @@
+url: https://guilhermerxavier.github.io/tdr-projeto/
+
+template:
+  bootstrap: 5
+
+lang: pt
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [github]
+
+reference:
+  - title: "Organização dos dados"
+    contents:
+      - arrumar_acessos
+      - ler_acessos
+      - ler_cadastro
+      - acessos
+
+  - title: "Resumos"
+    contents:
+      - resumir_por_unidade
+      - resumir_por_categoria
+      - resumir_por_ano
+      - resumir_por_mes
+
+  - title: "Classe academias"
+    contents:
+      - print.academias
+      - summary.academias
+
+  - title: "Funções auxiliares"
+    contents:
+      - caminho_dado
+      - .media_valores
+      - .resumir_acessos_por
+
+articles:
+  - title: "Vignettes"
+    contents:
+      - analise-acessos
