@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/Guilhermerxavier/tdr-projeto/blob/v0.1.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/Guilhermerxavier/tdr-projeto/blob/main/DESCRIPTION)
 
 Rosa Xavier G (2026). *academias: Acessos às academias de uma rede*. R
 package version 0.1.0,
